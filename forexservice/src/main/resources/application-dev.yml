@@ -1,0 +1,62 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: forexservice
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: 'jdbc:mysql://localhost:3306/forex?allowPublicKeyRetrieval=true&useSSL=false'
+    username: test
+    password: test
+  jpa:
+    hibernate:
+      ddl-auto: update
+      connection:
+        release_mode: after_transaction
+      current_session_context_class: jta
+    show-sql: false
+
+forex:
+  api:
+    exchangerate:
+      url: https://api.exchangerate-api.com/v4/latest
+    currencyapi:
+      url: https://api.currencyapi.com/v3/latest
+      key: ${CURRENCY_API_KEY:}
+    freecurrency:
+      url: https://api.freecurrencyapi.com/v1/latest
+      key: ${FREE_CURRENCY_API_KEY:}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      forex-aggregation:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+  retry:
+    instances:
+      forex-aggregation:
+        max-attempts: 3
+        wait-duration: 1s
+
+# Feign configuration
+feign:
+  client:
+    config:
+      auth-service:
+        connect-timeout: 5000
+        read-timeout: 10000
+        logger-level: basic
+
+logging:
+  level:
+    com.gmatsika.forexservice: DEBUG
+    org.springframework.security: DEBUG
+    feign: DEBUG
+app:
+  forex:
+    mock-client:
+      enabled: true
+

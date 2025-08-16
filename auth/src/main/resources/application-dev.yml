@@ -1,0 +1,26 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: auth
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: 'jdbc:mysql://localhost:3306/wiremitauth?allowPublicKeyRetrieval=true&useSSL=false'
+    username: test
+    password: test
+  jpa:
+    hibernate:
+      ddl-auto: update
+      connection:
+        release_mode: after_transaction
+      current_session_context_class: jta
+    show-sql: false
+
+app:
+  jwt:
+    secret: myVeryLongSecretKeyThatIsAtLeast256BitsLong
+    expiration: 86400000 # 24 hours
+
+logging:
+  level:
+    com.gmatsika.auth: DEBUG
